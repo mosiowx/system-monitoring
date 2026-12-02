@@ -22,7 +22,7 @@ DiskSpace GetDiskSpace(const std::string& mountPoint) {
     unsigned long long availBytes = (unsigned long long)vfs.f_bavail * vfs.f_frsize;
     unsigned long long usedBytes  = totalBytes - freeBytes;
 
-    d.ok      = true;
+    d.ok = true;
     d.totalGB = totalBytes / GB;
     d.usedGB  = usedBytes  / GB;
     d.freeGB  = availBytes / GB;
@@ -55,7 +55,7 @@ static bool ReadDiskStats(unsigned long long& sectorsRead,
             name.rfind("ram",  0) == 0;
         if (isPartition) continue;
 
-        sectorsRead    += sectorsRd;
+        sectorsRead += sectorsRd;
         sectorsWritten += sectorsWr;
     }
     return true;
@@ -73,7 +73,7 @@ DiskIO GetDiskIO() {
     double readBytes  = (double)(r2 - r1) * 512.0;
     double writeBytes = (double)(w2 - w1) * 512.0;
 
-    io.ok        = true;
+    io.ok = true;
     io.readMBps  = readBytes  / MB;
     io.writeMBps = writeBytes / MB;
     return io;

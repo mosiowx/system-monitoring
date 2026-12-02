@@ -27,7 +27,7 @@ Distro GetDistroInfo() {
         std::string key   = line.substr(0, eq);
         std::string value = Unquote(line.substr(eq + 1));
 
-        if      (key == "NAME")            d.name       = value;
+        if (key == "NAME")            d.name       = value;
         else if (key == "PRETTY_NAME")     d.prettyName = value;
         else if (key == "VERSION_ID")      d.version    = value;
         else if (key == "ID")              d.id         = value;
