@@ -33,8 +33,7 @@ CPU GetCpuInfo() {
     return cpuInfo;
 }
 
-// Read all "cpuN ..." lines from /proc/stat into a vector.
-// Index 0 = cpu0, etc. Returns false if the file can't be opened.
+
 static bool ReadStat(vector<CoreTimes>& out) {
     ifstream file("/proc/stat");
     if (!file) return false;
@@ -42,22 +41,22 @@ static bool ReadStat(vector<CoreTimes>& out) {
     out.clear();
     string line;
     while (getline(file, line)) {
-        if (line.rfind("cpu", 0) != 0) continue; // must start with "cpu"
+        if (line.rfind("cpu", 0) != 0) continue; 
         if (line.size() > 3 && isdigit(line[3])) {
-            // "cpu0", "cpu1", ... (skip the aggregate "cpu " line)
+
             istringstream ss(line);
             string name;
-            ss >> name;                       // "cpu0"
+            ss >> name;                      
             int coreId = stoi(name.substr(3)); // 0
             if (coreId >= (int)out.size()) out.resize(coreId + 1);
 
-            // fields after name: user nice system idle iowait irq softirq steal ...
+         
             long long user, nice, system, idle, iowait, irq, softirq, steal;
             ss >> user >> nice >> system >> idle
                >> iowait >> irq >> softirq >> steal;
 
             CoreTimes ct;
-            ct.idle  = idle + iowait;                      // idle includes iowait
+            ct.idle  = idle + iowait;                      
             ct.total = user + nice + system + idle + iowait
                      + irq + softirq + steal;
             out[coreId] = ct;
@@ -72,7 +71,7 @@ CpuUsage GetCpuUsage() {
     vector<CoreTimes> first, second;
     if (!ReadStat(first)) return result;
 
-    this_thread::sleep_for(chrono::seconds(1));  // the "one sec wait"
+    this_thread::sleep_for(chrono::seconds(1));  
 
     if (!ReadStat(second)) return result;
 

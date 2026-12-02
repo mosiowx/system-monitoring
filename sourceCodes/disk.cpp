@@ -1,5 +1,5 @@
 #include "disk.h"
-#include <sys/statvfs.h>      // statvfs
+#include <sys/statvfs.h>     
 #include <fstream>
 #include <sstream>
 #include <string>
@@ -9,15 +9,14 @@
 static const double GB = 1024.0 * 1024.0 * 1024.0;
 static const double MB = 1024.0 * 1024.0;
 
-// ---------- 1. Space via statvfs ----------
+
 DiskSpace GetDiskSpace(const std::string& mountPoint) {
     DiskSpace d;
     struct statvfs vfs;
     if (statvfs(mountPoint.c_str(), &vfs) != 0)
-        return d;                      // couldn't stat (bad mount point, etc.)
+        return d;                   
 
-    // f_bsize = block size, f_blocks = total blocks, f_bfree = free blocks,
-    // f_bavail = blocks available to non-root users.
+
     unsigned long long totalBytes = (unsigned long long)vfs.f_blocks * vfs.f_frsize;
     unsigned long long freeBytes  = (unsigned long long)vfs.f_bfree  * vfs.f_frsize;
     unsigned long long availBytes = (unsigned long long)vfs.f_bavail * vfs.f_frsize;
@@ -33,9 +32,6 @@ DiskSpace GetDiskSpace(const std::string& mountPoint) {
     return d;
 }
 
-// ---------- 2. Activity via /proc/diskstats ----------
-// Read total sectors read/written across physical disks.
-// Sector size = 512 bytes (standard assumption for diskstats).
 static bool ReadDiskStats(unsigned long long& sectorsRead,
                           unsigned long long& sectorsWritten) {
     std::ifstream file("/proc/diskstats");
@@ -53,8 +49,6 @@ static bool ReadDiskStats(unsigned long long& sectorsRead,
         ss >> readsCompleted >> readsMerged >> sectorsRd >> msReading;
         ss >> writesCompleted >> writesMerged >> sectorsWr;
 
-        // Count only whole physical disks (sda, nvme0n1), skip partitions
-        // (sda1, nvme0n1p1) and loop/ram devices.
         bool isPartition =
             (!name.empty() && isdigit(name.back())) ||
             name.rfind("loop", 0) == 0 ||
@@ -72,11 +66,10 @@ DiskIO GetDiskIO() {
     unsigned long long r1, w1, r2, w2;
     if (!ReadDiskStats(r1, w1)) return io;
 
-    std::this_thread::sleep_for(std::chrono::seconds(1));   // wait 1s
+    std::this_thread::sleep_for(std::chrono::seconds(1)); 
 
     if (!ReadDiskStats(r2, w2)) return io;
 
-    // delta sectors -> bytes -> MB/s (over ~1 second)
     double readBytes  = (double)(r2 - r1) * 512.0;
     double writeBytes = (double)(w2 - w1) * 512.0;
 

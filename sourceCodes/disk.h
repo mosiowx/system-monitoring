@@ -6,12 +6,12 @@ struct DiskSpace {
     double totalGB = 0;
     double usedGB  = 0;
     double freeGB  = 0;
-    double usedPercent = 0;   // 0-100
+    double usedPercent = 0;  
 };
 
 struct DiskIO {
     bool   ok = false;
-    double readMBps  = 0;     // measured over ~1 second
+    double readMBps  = 0;    
     double writeMBps = 0;
 };
 
